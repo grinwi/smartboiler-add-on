@@ -108,13 +108,20 @@ The wizard has five sections. All fields marked **required** must be filled; all
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| Boiler switch entity | ✅ | The HA entity that turns boiler heating on/off (e.g. `switch.boiler_shelly`) |
+| Boiler switch entity | ✅ / ✗ | The HA entity that turns boiler heating on/off (e.g. `switch.boiler_shelly`). Not needed for [monitoring only](#monitoring-only-without-a-relay) |
 | Boiler power sensor | ✗ | Power reading entity in watts (e.g. `sensor.boiler_shelly_power`) — enables HDO auto-detection and L2 temperature estimation |
 | Boiler capacity | ✅ | Tank volume in litres (e.g. `100`) |
 | Boiler wattage | ✅ | Heater power in watts (e.g. `2000`) |
 | Set temperature | ✅ | Thermostat target in °C (e.g. `60`) |
 | Minimum temperature | ✅ | Minimum acceptable water temp in °C (e.g. `38`) — heating is triggered before this is reached |
 | Area temperature | ✅ | Ambient temperature around the boiler (e.g. `20`) — used for standby loss calculation |
+
+### Monitoring only (without a relay)
+
+To find out whether smart heating pays off before buying a relay, leave *Boiler switch entity* empty.
+Use the *Standard* mode and select a water flow sensor and an outlet water temperature sensor.
+The add-on then measures consumption, predicts it, plans the heating and estimates the possible
+savings (*Savings* page), but never switches anything. Add the relay later in Settings.
 
 ### Section 2: Temperature Sensing
 
