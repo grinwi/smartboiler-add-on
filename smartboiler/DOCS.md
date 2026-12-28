@@ -462,6 +462,17 @@ Open the dashboard via the **Open Web UI** button in the add-on page, or navigat
 | **Spot prices** | Today and tomorrow's prices with cheap/medium/expensive colour coding |
 | **HDO schedule** | Learned or configured weekly blocking pattern |
 | **Legionella** | Days since last protection cycle, next due date |
+| **Energy** (tab) | SolaX Cloud only: live flow between solar, battery, grid and home, battery charge, 24 h charts |
+
+### Energy tab (SolaX Cloud)
+
+Available from version 1.8.0. The tab appears once SolaX Cloud is set up in **Settings → Battery →
+SolaX Cloud** (Client ID and Secret from developer.solaxcloud.com, inverter serial number).
+
+- SolaX Cloud gets new values about every 5 minutes, so the numbers are slightly delayed.
+- Charts cover the last 24 hours and start empty after the add-on restarts.
+- If the tab warns that the grid direction looks reversed, toggle *This sensor shows import as
+  positive* at the PV surplus sensor in Settings. Surplus heating uses the same setting.
 
 ### Temperature trajectory chart
 
