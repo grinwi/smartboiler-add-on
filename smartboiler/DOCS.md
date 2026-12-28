@@ -349,16 +349,20 @@ api:
     key: !secret api_key
 
 ota:
-  password: !secret ota_password
+  - platform: esphome
+    password: !secret ota_password
 
 # DS18B20 temperature probe (outlet water temperature)
-dallas:
-  - pin: D2
-    update_interval: 10s
+one_wire:
+  - platform: gpio
+    pin: D2
 
 sensor:
-  - platform: dallas
-    address: 0x000000000000  # Replace with actual sensor address
+  - platform: dallas_temp
+    address: 0x0000000000000000  # Replace with actual sensor address
+    update_interval: 10s
+    filters:
+      - filter_out: 85.0   # DS18B20 error value after a power glitch
     name: "Boiler Outlet Temperature"
     id: outlet_temp
     unit_of_measurement: "°C"
@@ -371,9 +375,10 @@ sensor:
     unit_of_measurement: "L/min"
     accuracy_decimals: 2
     filters:
-      # YF-B6: 450 pulses per litre → 450/60 = 7.5 pulses per second per L/min
-      - multiply: 0.1333   # pulses/s → L/min (calibrate for your meter)
-    update_interval: 5s
+      # pulse_counter reports pulses/min. YF-B6: 396 pulses per litre
+      # (6.6 pulses/s at 1 L/min). Calibrate for your meter.
+      - multiply: 0.002525   # 1 / 396
+    update_interval: 60s
 ```
 
 ![Sensor wiring diagram](schema.png)
@@ -414,8 +419,8 @@ A standard DS18B20 mounted on the outside of the boiler casing (under insulation
 
 ```yaml
 sensor:
-  - platform: dallas
-    address: 0x000000000001  # second sensor address
+  - platform: dallas_temp
+    address: 0x0000000000000001  # second sensor address
     name: "Boiler Case Temperature"
     unit_of_measurement: "°C"
 ```
