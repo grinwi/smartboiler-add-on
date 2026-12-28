@@ -32,97 +32,94 @@ The Home Assistant Add-On repository can be found at this address: <https://gith
 ###
 For measuring the flow and temperature on the output of the boiler and temperature in the case of the boiler can be used following config for the device in ESPHome:
 
-```
+```yaml
 esphome:
   name: ESP_DEVICE_NAME
   friendly_name: ESP_DEVICE_FRIENDLY_NAME
 
 esp8266:
-  board: TYPE_OF_THE_BOARD
+  board: d1_mini
 
-# Enable logging
 logger:
-  level: DEBUG
-dallas:
-  - pin: PIN_OF_THE_DALLAS_SENSOR
-    update_interval: 10s
+  level: INFO
 
-# Individual sensors
+# Bus of the DS18B20 thermometers
+one_wire:
+  - platform: gpio
+    pin: PIN_OF_THE_DALLAS_SENSOR
+
 sensor:
-  - platform: dallas
-    address: 0x803c01d6077ec328
+  - platform: dallas_temp
+    address: 0x803c01d6077ec328   # replace with your sensor's address (see the log)
     name: "tmp_boiler_case"
+    update_interval: 10s
+    filters:
+      - filter_out: 85.0          # DS18B20 error value after a power glitch
+      - median:
+          window_size: 5
+          send_every: 3
 
-
-  - platform:  ntc
-    sensor:  resistance_sensor
-    id: ntc_sensor
-    name:  NTC Temperature B Constant
+  # Thermistor inside the flow meter
+  - platform: ntc
+    sensor: resistance_sensor
+    name: "NTC Temperature B Constant"
     calibration:
       b_constant: 3950
       reference_temperature: 25°C
       reference_resistance: 50kOhm
 
-  - platform:  resistance
-    id:  resistance_sensor
-    sensor:  source_sensor
-    configuration:  UPSTREAM
-    resistor:  51kOhm
-    reference_voltage:  3.3V
-    name:  Resistance Sensor
-    
-  - platform:  adc
-    id:  source_sensor
+  - platform: resistance
+    id: resistance_sensor
+    sensor: source_sensor
+    configuration: UPSTREAM
+    resistor: 51kOhm
+    reference_voltage: 3.3V
+
+  - platform: adc
+    id: source_sensor
+    pin: A0
+    update_interval: 10s
     filters:
-      -  multiply: 3.3
-      -  offset: -0.042
-    pin:  A0
-    update_interval:  10s
+      - multiply: 3.3
+      - offset: -0.042
+
+  # YF-B6 flow meter: 396 pulses per litre (6.6 pulses/s at 1 L/min)
   - platform: pulse_counter
     pin: D1
-    unit_of_measurement: 'L/min'
-    id: water_usage
-    name: 'Current water usage'
-    update_interval: 5s
+    name: "Current water usage"
+    unit_of_measurement: "L/min"
+    update_interval: 60s
     filters:
-      - lambda: return (x / 396); # 396 = 6,6 * 60
-
-  - platform: integration
-    name: "Total Water Usage"
-    unit_of_measurement: 'L'
-    sensor: water_usage
-    time_unit: min
-    
-  - platform: integration
-    name: "Total Water MC"
-    unit_of_measurement: 'mc'
-    sensor: water_usage
-    time_unit: min
-    filters:
-      - lambda: return (x / 1000);
+      - multiply: 0.002525        # 1 / 396
+    total:
+      name: "Total Water Usage"
+      unit_of_measurement: "L"
+      device_class: water
+      state_class: total_increasing
+      accuracy_decimals: 1
+      filters:
+        - multiply: 0.002525
 
   - platform: wifi_signal
-    name: "${friendly_name} Wifi "
+    name: "Wifi"
     update_interval: 60s
 
-# Enable Home Assistant API
 api:
   encryption:
-    key: KEY
+    key: !secret api_key
 
 ota:
-
+  - platform: esphome
 
 wifi:
-  ssid: !secret wifi_ext_ssid
+  ssid: !secret wifi_ssid
   password: !secret wifi_password
-  # Enable fallback hotspot (captive portal) in case wifi connection fails
+  # Fallback hotspot (captive portal) in case the Wi-Fi connection fails
   ap:
-    ssid: SSID
-    password: PASSWORD
+    ssid: "Boiler Fallback"
+    password: !secret ap_password
 
 captive_portal:
-    
 ```
 
 ### Buy me a coffee
