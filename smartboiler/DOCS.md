@@ -156,7 +156,7 @@ If not configured, the system falls back to relay on-time estimation (rougher bu
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| Prediction conservatism | ✗ | `low` (p50) / `medium` (p75, default) / `high` (p90) — how cautiously to predict consumption |
+| Prediction conservatism | ✗ | `low` (average use) / `medium` (average + 25 %, default) / `high` (average + 50 %) — how cautiously to predict consumption |
 | Minimum training days | ✗ | Days of data before switching from global fallback to per-slot predictions (default: 30) |
 | Vacation minimum temperature | ✗ | Floor temperature during `vacation_min` / `vacation_off` calendar events (default: 20 °C) |
 | Person entity IDs | ✗ | Comma-separated person entities for presence tracking (e.g. `person.alice,person.bob`) |
@@ -238,7 +238,7 @@ Useful for getting started or for a boiler with no accessible sensors:
 }
 ```
 
-With `prediction_conservatism: high` (p90), the system is conservative — it over-estimates consumption and heats slightly more than necessary. This compensates for the lack of accurate metering.
+With `prediction_conservatism: high` (average + 50 %), the system is conservative — it over-estimates consumption and heats slightly more than necessary. This compensates for the lack of accurate metering.
 
 ---
 
@@ -509,7 +509,7 @@ The system falls back through four estimation levels. If all fail, check:
 
 ### Prediction not optimising well in first weeks
 
-This is expected — the rolling histogram needs ~30 days of data before per-slot predictions become reliable. During this period the system uses the global consumption average as a conservative fallback. You can reduce `min_training_days` to 14 if you want it to switch earlier (at the cost of noisier predictions).
+This is expected — the rolling histogram needs ~30 days of data before per-slot predictions become reliable. During this period the system leans on the average of the same hour on all days. You can reduce `min_training_days` to 14 if you want it to switch earlier (at the cost of noisier predictions).
 
 ### Spot prices not loading
 
