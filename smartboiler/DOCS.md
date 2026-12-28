@@ -498,6 +498,17 @@ This lets you visually verify that the plan keeps the boiler above the minimum t
 
 ---
 
+### Security of your keys
+
+Available from version 1.8.5.
+
+- The dashboard is reachable only through Home Assistant, after you log in. Direct requests from other
+  apps or devices are refused.
+- The SolaX Client Secret and the InfluxDB password are never sent to the browser; Settings shows a
+  saved one as dots. Type a new value to replace it, or delete the dots to remove it.
+- They are stored unencrypted in the add-on's own data folder and are part of Home Assistant backups.
+  Turn on backup encryption and do not share backups.
+
 ## 9. Troubleshooting
 
 ### Boiler not heating at planned times
