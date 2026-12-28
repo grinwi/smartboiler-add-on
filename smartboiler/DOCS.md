@@ -108,13 +108,20 @@ The wizard has five sections. All fields marked **required** must be filled; all
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| Boiler switch entity | ✅ | The HA entity that turns boiler heating on/off (e.g. `switch.boiler_shelly`) |
+| Boiler switch entity | ✅ / ✗ | The HA entity that turns boiler heating on/off (e.g. `switch.boiler_shelly`). Not needed for [monitoring only](#monitoring-only-without-a-relay) |
 | Boiler power sensor | ✗ | Power reading entity in watts (e.g. `sensor.boiler_shelly_power`) — enables HDO auto-detection and L2 temperature estimation |
 | Boiler capacity | ✅ | Tank volume in litres (e.g. `100`) |
 | Boiler wattage | ✅ | Heater power in watts (e.g. `2000`) |
 | Set temperature | ✅ | Thermostat target in °C (e.g. `60`) |
 | Minimum temperature | ✅ | Minimum acceptable water temp in °C (e.g. `38`) — heating is triggered before this is reached |
 | Area temperature | ✅ | Ambient temperature around the boiler (e.g. `20`) — used for standby loss calculation |
+
+### Monitoring only (without a relay)
+
+To find out whether smart heating pays off before buying a relay, leave *Boiler switch entity* empty.
+Use the *Standard* mode and select a water flow sensor and an outlet water temperature sensor.
+The add-on then measures consumption, predicts it, plans the heating and estimates the possible
+savings (*Savings* page), but never switches anything. Add the relay later in Settings.
 
 ### Section 2: Temperature Sensing
 
@@ -156,7 +163,7 @@ If not configured, the system falls back to relay on-time estimation (rougher bu
 
 | Field | Required | Description |
 |-------|----------|-------------|
-| Prediction conservatism | ✗ | `low` (p50) / `medium` (p75, default) / `high` (p90) — how cautiously to predict consumption |
+| Prediction conservatism | ✗ | `low` (average use) / `medium` (average + 25 %, default) / `high` (average + 50 %) — how cautiously to predict consumption |
 | Minimum training days | ✗ | Days of data before switching from global fallback to per-slot predictions (default: 30) |
 | Vacation minimum temperature | ✗ | Floor temperature during `vacation_min` / `vacation_off` calendar events (default: 20 °C) |
 | Person entity IDs | ✗ | Comma-separated person entities for presence tracking (e.g. `person.alice,person.bob`) |
@@ -238,7 +245,7 @@ Useful for getting started or for a boiler with no accessible sensors:
 }
 ```
 
-With `prediction_conservatism: high` (p90), the system is conservative — it over-estimates consumption and heats slightly more than necessary. This compensates for the lack of accurate metering.
+With `prediction_conservatism: high` (average + 50 %), the system is conservative — it over-estimates consumption and heats slightly more than necessary. This compensates for the lack of accurate metering.
 
 ---
 
@@ -509,7 +516,7 @@ The system falls back through four estimation levels. If all fail, check:
 
 ### Prediction not optimising well in first weeks
 
-This is expected — the rolling histogram needs ~30 days of data before per-slot predictions become reliable. During this period the system uses the global consumption average as a conservative fallback. You can reduce `min_training_days` to 14 if you want it to switch earlier (at the cost of noisier predictions).
+This is expected — the rolling histogram needs ~30 days of data before per-slot predictions become reliable. During this period the system leans on the average of the same hour on all days. You can reduce `min_training_days` to 14 if you want it to switch earlier (at the cost of noisier predictions).
 
 ### Spot prices not loading
 
